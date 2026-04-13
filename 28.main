@@ -1,0 +1,46 @@
+#include <iostream>
+#include <cmath>
+#include <vector>
+using namespace std;
+
+// 生成原始模拟信号：1Hz 正弦波（最高频率 f=1Hz）
+double originalSignal(double t) {
+    return sin(2 * M_PI * 1 * t);
+}
+
+// 采样函数：t 时间点，fs 采样频率
+vector<pair<double, double>> sample(double fs, double duration) {
+    vector<pair<double, double>> data;
+    double step = 1.0 / fs;
+    for (double t = 0; t <= duration; t += step) {
+        data.emplace_back(t, originalSignal(t));
+    }
+    return data;
+}
+
+// 打印采样结果
+void printSamples(const vector<pair<double, double>>& samples) {
+    for (auto& p : samples) {
+        printf("t=%.1f, y=%.2f\n", p.first, p.second);
+    }
+}
+
+int main() {
+    const double f_max = 1.0;    // 信号最高频率 1Hz
+    const double duration = 2.0; // 采样2秒
+
+    // ===================== 测试1：采样频率 = 2Hz（刚好2倍，可重建）
+    cout << "===== 采样频率 fs=2Hz (2倍最高频率，可重建) =====" << endl;
+    auto ok = sample(2 * f_max, duration);
+    printSamples(ok);
+
+    // ===================== 测试2：采样频率 = 1.5Hz（小于2倍，无法重建）
+    cout << "\n===== 采样频率 fs=1.5Hz (<2倍，无法重建) =====" << endl;
+    auto bad = sample(1.5 * f_max, duration);
+    printSamples(bad);
+
+    cout << "\n结论：\n";
+    cout << "1. fs ≥ 2*f_max：采样点能完整保留波形信息，可重建原始信号\n";
+    cout << "2. fs < 2*f_max：采样点丢失关键波形，出现频率混叠，无法重建\n";
+    return 0;
+}
